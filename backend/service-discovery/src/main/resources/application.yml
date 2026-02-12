@@ -1,0 +1,54 @@
+# Eureka服务注册中心配置
+server:
+  port: 8761
+
+spring:
+  application:
+    name: service-discovery
+
+# Eureka配置
+eureka:
+  instance:
+    hostname: localhost
+    prefer-ip-address: true  # 使用IP地址注册
+  client:
+    register-with-eureka: false  # 不向自己注册
+    fetch-registry: false        # 不从自己获取注册表
+    service-url:
+      defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/
+  server:
+    enable-self-preservation: false  # 关闭自我保护模式（开发环境）
+    eviction-interval-timer-in-ms: 5000  # 清理无效服务间隔
+
+# Actuator监控
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# 日志配置
+logging:
+  level:
+    com.netflix.eureka: DEBUG
+    com.netflix.discovery: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+---
+# Docker环境配置
+spring:
+  config:
+    activate:
+      on-profile: docker
+
+eureka:
+  instance:
+    hostname: eureka-server
+    prefer-ip-address: true
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka/
